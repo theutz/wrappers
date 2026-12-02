@@ -1,6 +1,8 @@
+{ lib, inputs, ... }:
 {
-  systems = [
-    "aarch64-darwin"
-    "x86_64-linux"
+  imports = [
+    inputs.wrappers.flakeModules.wrappers
   ];
+
+  systems = lib.platforms.all;
 }
