@@ -8,6 +8,8 @@
     import-tree.url = "github:denful/import-tree";
     wrappers.url = "github:nix-community/nix-wrapper-modules";
     wrappers.inputs.nixpkgs.follows = "nixpkgs";
+    rose-pine-yazi.url = "github:rose-pine/yazi";
+    rose-pine-yazi.flake = false;
   };
 
   outputs =
