@@ -1,0 +1,119 @@
+-- Minimal stand-ins for the `LazyVim.*` helpers that LazyVim's config relies on.
+local M = {}
+
+M.icons = {
+  misc = { dots = "󰇘" },
+  diagnostics = { Error = " ", Warn = " ", Hint = " ", Info = " " },
+  git = { added = " ", modified = " ", removed = " " },
+  kinds = {
+    Array = " ", Boolean = "󰨙 ", Class = " ", Color = " ", Control = " ",
+    Collapsed = " ", Constant = "󰏿 ", Constructor = " ", Enum = " ",
+    EnumMember = " ", Event = " ", Field = " ", File = " ", Folder = " ",
+    Function = "󰊕 ", Interface = " ", Key = " ", Keyword = " ", Method = "󰊕 ",
+    Module = " ", Namespace = "󰦮 ", Null = " ", Number = "󰎠 ", Object = " ",
+    Operator = " ", Package = " ", Property = " ", Reference = " ",
+    Snippet = "󱄽 ", String = " ", Struct = "󰆼 ", Text = " ",
+    TypeParameter = " ", Unit = " ", Value = " ", Variable = "󰀫 ",
+  },
+}
+
+-- Symbol kinds shown by the LSP symbol pickers (LazyVim's `kind_filter`).
+M.kind_filter = {
+  "Class", "Constructor", "Enum", "Field", "Function", "Interface", "Method",
+  "Module", "Namespace", "Package", "Property", "Struct", "Trait",
+}
+
+-- Shared per-filetype tool registries. lazy.nvim merged plugin `opts` from
+-- every spec; here lua/plugins/lang/*.lua add to these tables instead, and
+-- conform / nvim-lint read them when they load.
+M.formatters_by_ft = {
+  lua = { "stylua" },
+  fish = { "fish_indent" },
+  sh = { "shfmt" },
+}
+M.linters_by_ft = {
+  fish = { "fish" },
+}
+
+--- Is the top-level spec `name` from module.nix enabled?
+function M.cat(name)
+  return nixInfo(true, "settings", "cats", name)
+end
+
+-- LazyVim's event aliases, translated for lze.
+M.LazyFile = { "BufReadPost", "BufNewFile", "BufWritePre" }
+M.VeryLazy = "DeferredUIEnter"
+
+local function norm(p)
+  return p and vim.fs.normalize(p) or nil
+end
+
+--- Root dir detection, after LazyVim's `vim.g.root_spec`: lsp → patterns → cwd.
+---@param buf? integer
+---@return string
+function M.root(buf)
+  buf = (buf == nil or buf == 0) and vim.api.nvim_get_current_buf() or buf
+  local name = vim.api.nvim_buf_get_name(buf)
+  local path = name ~= "" and norm(vim.uv.fs_realpath(name) or name) or nil
+  if path then
+    local ignore = vim.g.root_lsp_ignore or {}
+    for _, client in ipairs(vim.lsp.get_clients({ bufnr = buf })) do
+      if not vim.tbl_contains(ignore, client.name) then
+        local roots = vim.tbl_map(function(ws)
+          return vim.uri_to_fname(ws.uri)
+        end, client.config.workspace_folders or {})
+        roots[#roots + 1] = client.root_dir
+        for _, r in ipairs(roots) do
+          r = norm(r)
+          if r and path:find(r, 1, true) == 1 then
+            return r
+          end
+        end
+      end
+    end
+    local r = vim.fs.root(buf, { ".git", "lua" })
+    if r then
+      return norm(r)
+    end
+  end
+  return norm(vim.uv.cwd())
+end
+
+--- The config dir neovim actually uses (settings.config_directory, a nix store
+--- path unless made impure in module.nix), not ~/.config/nvim.
+function M.config_dir()
+  return nixInfo(vim.fn.stdpath("config"), "settings", "config_directory")
+end
+
+--- Root of the git repo of the current buffer (or cwd).
+function M.git_root()
+  return norm(vim.fs.root(0, ".git")) or M.root()
+end
+
+--- Picker helper: like `LazyVim.pick(source, opts)`; uses the root dir unless `root = false`.
+function M.pick(source, opts)
+  return function()
+    opts = vim.deepcopy(opts or {})
+    if opts.root ~= false then
+      opts.cwd = opts.cwd or M.root()
+    end
+    opts.root = nil
+    Snacks.picker.pick(source, opts)
+  end
+end
+
+--- Set a list of lazy.nvim/lze-style key specs immediately (for eager plugins).
+---@param keys table[]
+function M.set_keys(keys)
+  for _, k in ipairs(keys) do
+    local opts = {}
+    for key, v in pairs(k) do
+      if type(key) == "string" and key ~= "mode" and key ~= "ft" then
+        opts[key] = v
+      end
+    end
+    vim.keymap.set(k.mode or "n", k[1], k[2], opts)
+  end
+end
+
+return M
