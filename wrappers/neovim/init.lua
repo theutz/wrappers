@@ -51,8 +51,19 @@ nixInfo.lze.register_handlers({
 nixInfo.lze.h.lsp.set_ft_fallback(function(name)
   local lspconfig = nixInfo.plugin_path("nvim-lspconfig")
   if lspconfig then
-    local ok, cfg = pcall(dofile, lspconfig .. "/lsp/" .. name .. ".lua")
-    return (ok and cfg or {}).filetypes or {}
+    -- parse the `filetypes = { ... }` list as text: executing the file would
+    -- `require("lspconfig.util")` for some servers and load lspconfig at startup
+    local fd = io.open(lspconfig .. "/lsp/" .. name .. ".lua", "r")
+    local src = fd and fd:read("*a") or ""
+    if fd then
+      fd:close()
+    end
+    local list = src:match("filetypes%s*=%s*(%b{})") or ""
+    local fts = {}
+    for ft in list:gmatch("[\"']([^\"']+)[\"']") do
+      fts[#fts + 1] = ft
+    end
+    return fts
   end
   return (vim.lsp.config[name] or {}).filetypes or {}
 end)

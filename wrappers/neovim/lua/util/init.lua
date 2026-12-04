@@ -60,7 +60,9 @@ M.registry = {
 
 --- Is the top-level spec `name` from module.nix (or a _extras/*.nix fragment) enabled?
 function M.cat(name)
-  return nixInfo(true, "settings", "cats", name)
+  -- under nix a spec missing from settings.cats (e.g. its _extras file was
+  -- deleted) is disabled, matching the `for_cat` handler in init.lua
+  return nixInfo(not nixInfo.isNix, "settings", "cats", name)
 end
 
 --- Was plugin `name` (its pname / pack dir name) installed by nix?
@@ -119,7 +121,8 @@ function M.root(buf)
         roots[#roots + 1] = client.root_dir
         for _, r in ipairs(roots) do
           r = norm(r)
-          if r and path:find(r, 1, true) == 1 then
+          -- a parent dir of the file, not just a string prefix (/src/app vs /src/app-v2)
+          if r and (path == r or path:sub(1, #r + 1) == r .. "/") then
             return r
           end
         end
@@ -147,12 +150,13 @@ end
 --- Picker helper: like `LazyVim.pick(source, opts)`; uses the root dir unless `root = false`.
 function M.pick(source, opts)
   return function()
-    opts = vim.deepcopy(opts or {})
-    if opts.root ~= false then
-      opts.cwd = opts.cwd or M.root()
+    -- copy per call: the captured `opts` must keep `root`/no `cwd` for next time
+    local o = vim.deepcopy(opts or {})
+    if o.root ~= false then
+      o.cwd = o.cwd or M.root()
     end
-    opts.root = nil
-    Snacks.picker.pick(source, opts)
+    o.root = nil
+    Snacks.picker.pick(source, o)
   end
 end
 

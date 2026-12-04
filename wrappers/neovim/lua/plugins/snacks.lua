@@ -76,7 +76,8 @@ return {
               { icon = " ", key = "g", desc = "Find Text", action = ":lua Snacks.dashboard.pick('live_grep')" },
               { icon = " ", key = "r", desc = "Recent Files", action = ":lua Snacks.dashboard.pick('oldfiles')" },
               { icon = " ", key = "c", desc = "Config", action = function() Snacks.dashboard.pick("files", { cwd = Util.config_dir() }) end },
-              { icon = " ", key = "s", desc = "Restore Session", section = "session" },
+              -- snacks' `section = "session"` only detects persistence via lazy.nvim
+              { icon = " ", key = "s", desc = "Restore Session", action = ":lua require('persistence').load()" },
               { icon = " ", key = "q", desc = "Quit", action = ":qa" },
             },
           },
