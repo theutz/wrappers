@@ -159,6 +159,11 @@ return {
                     removed = gitsigns.removed,
                   }
                 end
+                -- editor.mini-diff extra
+                local md = vim.b.minidiff_summary
+                if md then
+                  return { added = md.add, modified = md.change, removed = md.delete }
+                end
               end,
             },
           },
@@ -241,6 +246,7 @@ return {
           bottom_search = true,
           command_palette = true,
           long_message_to_split = true,
+          inc_rename = Util.cat("editor-inc-rename"), -- editor.inc-rename extra
         },
       })
     end,

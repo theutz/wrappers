@@ -122,6 +122,8 @@ return {
 
   {
     "gitsigns.nvim",
+    -- the editor.mini-diff extra replaces gitsigns (as in LazyVim)
+    enabled = not Util.cat("editor-mini-diff"),
     event = Util.LazyFile,
     after = function()
       require("gitsigns").setup({

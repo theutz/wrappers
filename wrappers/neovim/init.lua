@@ -32,7 +32,12 @@ nixInfo.lze.register_handlers({
     set_lazy = false,
     modify = function(plugin)
       if nixInfo.isNix and type(plugin.for_cat) == "string" then
-        plugin.enabled = nixInfo(false, "settings", "cats", plugin.for_cat)
+        -- AND with the spec's own `enabled` (e.g. `enabled = Util.cat("dap-core")`)
+        if not nixInfo(false, "settings", "cats", plugin.for_cat) then
+          plugin.enabled = false
+        elseif plugin.enabled == nil then
+          plugin.enabled = true
+        end
       end
       return plugin
     end,

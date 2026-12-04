@@ -25,7 +25,9 @@ return {
     "ts-comments.nvim",
     event = Util.VeryLazy,
     after = function()
-      require("ts-comments").setup({})
+      require("ts-comments").setup({
+        lang = { typst = { "// %s", "/* %s */" } }, -- from LazyVim's lang.typst
+      })
     end,
   },
 
