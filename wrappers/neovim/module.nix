@@ -71,6 +71,7 @@
       config.specs.colorscheme = {
         lazy = true;
         data = with pkgs.vimPlugins; [
+          rose-pine
           tokyonight-nvim
           catppuccin-nvim
         ];

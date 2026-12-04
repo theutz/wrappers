@@ -8,8 +8,8 @@ vim.g.autoformat = true
 -- Set to `false` to globally disable all snacks animations
 vim.g.snacks_animate = true
 
--- Colorscheme applied at the end of init.lua (tokyonight | catppuccin | ...)
-vim.g.colorscheme = "tokyonight"
+-- Colorscheme applied at the end of init.lua (rose-pine | tokyonight | catppuccin | ...)
+vim.g.colorscheme = "rose-pine"
 
 -- Root dir detection: LSP root, then these markers, then cwd (see lua/util)
 -- LSP servers ignored for root detection

@@ -1,5 +1,17 @@
 -- Loaded by lze's colorscheme handler on `:colorscheme <name>`.
+-- The default is set by `vim.g.colorscheme` in lua/config/options.lua.
 return {
+  {
+    "rose-pine",
+    colorscheme = { "rose-pine", "rose-pine-main", "rose-pine-moon", "rose-pine-dawn" },
+    after = function()
+      require("rose-pine").setup({
+        styles = {
+          transparency = true,
+        },
+      })
+    end,
+  },
   {
     "tokyonight.nvim",
     colorscheme = { "tokyonight", "tokyonight-moon", "tokyonight-night", "tokyonight-storm", "tokyonight-day" },
