@@ -11,6 +11,7 @@
     rose-pine-yazi.url = "github:rose-pine/yazi";
     rose-pine-yazi.flake = false;
     nvf.url = "github:notashelf/nvf";
+    llm-agents.url = "github:numtide/llm-agents.nix";
   };
 
   outputs =
