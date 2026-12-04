@@ -113,6 +113,8 @@ return {
             },
             { "gx", desc = "Open with system app" },
           },
+          -- groups/keys added by extras
+          unpack(Util.registry.which_key),
         },
       })
     end,

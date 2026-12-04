@@ -34,10 +34,64 @@ M.formatters_by_ft = {
 M.linters_by_ft = {
   fish = { "fish" },
 }
+-- conform `formatters` / nvim-lint `linters` option overrides, by tool name
+-- (deep-merged into the tool's defaults; nvim-lint also honours `prepend_args`).
+M.formatters = {}
+M.linters = {}
 
---- Is the top-level spec `name` from module.nix enabled?
+-- Other registries filled at import time by lua/plugins/{extras,lang}/*.lua and
+-- read when the owning plugin loads (see the consumer named in each comment).
+M.registry = {
+  -- plugins/coding.lua → blink.cmp `sources`
+  blink = {
+    default = { "lsp", "path", "snippets", "buffer" },
+    per_filetype = {}, ---@type table<string, string[]>
+    providers = {}, ---@type table<string, table>
+  },
+  -- plugins/editor.lua → which-key `spec` (entries appended as-is)
+  which_key = {},
+  -- plugins/ui.lua → extra lualine components, appended to the section
+  lualine = { lualine_c = {}, lualine_x = {} },
+  -- extras/test/core.lua → neotest adapters: name → fun(): adapter
+  neotest_adapters = {}, ---@type table<string, fun(): table>
+  -- extras/test/core.lua → per-adapter neotest config, by adapter name
+  neotest_opts = {},
+}
+
+--- Is the top-level spec `name` from module.nix (or a _extras/*.nix fragment) enabled?
 function M.cat(name)
   return nixInfo(true, "settings", "cats", name)
+end
+
+--- Was plugin `name` (its pname / pack dir name) installed by nix?
+function M.has(name)
+  return nixInfo.plugin_path(name) ~= nil
+end
+
+--- Run `fn(client, buf)` whenever an LSP client attaches, optionally only for
+--- the client called `name` (stand-in for LazyVim.lsp.on_attach).
+---@param fn fun(client: vim.lsp.Client, buf: integer)
+---@param name? string
+function M.on_attach(fn, name)
+  return vim.api.nvim_create_autocmd("LspAttach", {
+    callback = function(ev)
+      local client = vim.lsp.get_client_by_id(ev.data.client_id)
+      if client and (not name or client.name == name) then
+        fn(client, ev.buf)
+      end
+    end,
+  })
+end
+
+--- Append `items` to list `t[key]`, creating it (dedupes).
+function M.extend(t, key, items)
+  t[key] = t[key] or {}
+  for _, v in ipairs(items) do
+    if not vim.tbl_contains(t[key], v) then
+      table.insert(t[key], v)
+    end
+  end
+  return t[key]
 end
 
 -- LazyVim's event aliases, translated for lze.

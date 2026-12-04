@@ -193,6 +193,11 @@ return {
         })
       end
 
+      -- components added by extras (e.g. navic)
+      for section, comps in pairs(Util.registry.lualine) do
+        vim.list_extend(opts.sections[section], comps)
+      end
+
       require("lualine").setup(opts)
     end,
   },

@@ -9,7 +9,17 @@
       ...
     }:
     {
-      imports = [ wlib.wrapperModules.neovim ];
+      imports = [
+        wlib.wrapperModules.neovim
+      ]
+      # LazyVim extras: one fragment per extra (plugins + runtimePkgs as a
+      # spec), paired with lua/plugins/{extras,lang}/*.lua. Remove a file, or
+      # set `specs.<name>.enable = false`, to drop that extra.
+      ++ lib.pipe (builtins.readDir ./_extras) [
+        (lib.filterAttrs (n: t: t == "regular" && lib.hasSuffix ".nix" n))
+        builtins.attrNames
+        (map (n: ./_extras + "/${n}"))
+      ];
 
       # Tell lua which top-level specs are enabled (used by the `for_cat` lze field).
       options.settings.cats = lib.mkOption {

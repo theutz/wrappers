@@ -27,9 +27,9 @@ return {
           lsp_format = "fallback",
         },
         formatters_by_ft = Util.formatters_by_ft,
-        formatters = {
+        formatters = vim.tbl_deep_extend("force", {
           injected = { options = { ignore_errors = true } },
-        },
+        }, Util.formatters),
         format_on_save = function(buf)
           if require("util.format").enabled(buf) then
             return {}

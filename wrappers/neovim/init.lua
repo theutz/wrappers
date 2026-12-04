@@ -54,7 +54,26 @@ end)
 
 require("config.options")
 
+-- Every module under lua/plugins/{lang,extras}/ (LazyVim's language and
+-- optional extras). Each gates itself on its module.nix / _extras/*.nix spec
+-- via `for_cat`, so disabling the spec in nix disables the extra.
+local function modules(dir)
+  local root = require("util").config_dir() .. "/lua/"
+  local ret = {}
+  for _, file in ipairs(vim.fn.globpath(root .. dir, "**/*.lua", false, true)) do
+    ret[#ret + 1] = { import = (file:sub(#root + 1, -5):gsub("/", ".")) }
+  end
+  table.sort(ret, function(a, b)
+    return a.import < b.import
+  end)
+  return ret
+end
+
 nixInfo.lze.load({
+  -- lang/extras first: importing them fills the Util registries that the
+  -- core specs below read when their plugins load
+  modules("plugins/lang"),
+  modules("plugins/extras"),
   { import = "plugins.snacks" },
   { import = "plugins.colorscheme" },
   { import = "plugins.ui" },
@@ -64,8 +83,6 @@ nixInfo.lze.load({
   { import = "plugins.lsp" },
   { import = "plugins.formatting" },
   { import = "plugins.linting" },
-  { import = "plugins.lang.lua" },
-  { import = "plugins.lang.nix" },
 })
 
 require("config.keymaps")

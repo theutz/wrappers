@@ -85,8 +85,11 @@ return {
           documentation = { auto_show = true, auto_show_delay_ms = 200 },
           ghost_text = { enabled = vim.g.ai_cmp },
         },
+        -- extras add sources via Util.registry.blink
         sources = {
-          default = { "lsp", "path", "snippets", "buffer" },
+          default = Util.registry.blink.default,
+          per_filetype = Util.registry.blink.per_filetype,
+          providers = Util.registry.blink.providers,
         },
         cmdline = {
           enabled = true,

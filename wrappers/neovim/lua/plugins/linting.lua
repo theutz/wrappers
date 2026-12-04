@@ -7,6 +7,20 @@ return {
     event = Util.LazyFile,
     after = function()
       local lint = require("lint")
+      -- linter overrides from extras (Util.linters), as LazyVim's opts.linters
+      for name, linter in pairs(Util.linters) do
+        if type(linter) == "table" and type(lint.linters[name]) == "table" then
+          lint.linters[name] = vim.tbl_deep_extend("force", lint.linters[name], linter)
+          if type(linter.prepend_args) == "table" then
+            lint.linters[name].args = lint.linters[name].args or {}
+            for i, a in ipairs(linter.prepend_args) do
+              table.insert(lint.linters[name].args, i, a)
+            end
+          end
+        else
+          lint.linters[name] = linter
+        end
+      end
       lint.linters_by_ft = Util.linters_by_ft
 
       local function debounce(ms, fn)
